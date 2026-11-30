@@ -38,7 +38,7 @@ pub struct WorkloadConfig {
     pub federated_trust_domains: Vec<FederatedDomain>,
 
     /// SVID source list. Walked in priority order.
-    pub sources: Vec<JwtSvidSource>,
+    pub sources: Vec<SvidSource>,
 
     /// Operating mode.
     #[serde(default)]
@@ -175,9 +175,8 @@ impl BundleConfig {
     }
 }
 
-/// Single SVID source. Renamed from `JwtSvidSource` once the
-/// `X509Svid` variant landed — the same struct now covers both
-/// JWT and X.509 sources via the `kind` discriminant.
+/// Single SVID source. Covers both JWT and X.509 sources via the
+/// `kind` discriminant.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SvidSource {
@@ -186,11 +185,6 @@ pub struct SvidSource {
     #[serde(default)]
     pub header: Option<String>,
 }
-
-/// Backwards-compatible alias for the old name. Kept so external
-/// consumers (none in-tree, but the struct is `pub use`'d from
-/// the crate root) don't break on rename.
-pub type JwtSvidSource = SvidSource;
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
 #[serde(rename_all = "snake_case")]

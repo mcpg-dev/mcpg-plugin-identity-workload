@@ -75,8 +75,8 @@ use serde_json::Value;
 use tracing::{debug, info_span, warn};
 
 pub use config::{
-    BundleConfig, ConfigError, IdentityMetadata, JwtSvidSource, Mode, ReloadConfig,
-    ResolutionConfig, SourceKind, SvidSource, WorkloadConfig,
+    BundleConfig, ConfigError, IdentityMetadata, Mode, ReloadConfig, ResolutionConfig, SourceKind,
+    SvidSource, WorkloadConfig,
 };
 pub use x509::{X509Error, X509SvidIdentity, X509TrustStore};
 
@@ -1063,9 +1063,6 @@ fn build_resolution(
         attributes.insert("spiffe.trust_domain".into(), td);
         attributes.insert("spiffe.path".into(), path);
     }
-    // Backwards-compat: also emit `spiffe.source` (without the
-    // `_svid` suffix) so existing policy rules don't break.
-    attributes.insert("spiffe.source".into(), source.kind.tag().into());
     for (k, v) in extras {
         attributes.insert(k.into(), v);
     }
@@ -1250,7 +1247,7 @@ mod tests {
 
     #[test]
     fn extract_token_bearer_strips_scheme() {
-        let source = JwtSvidSource {
+        let source = SvidSource {
             kind: SourceKind::JwtSvidBearer,
             header: None,
         };
@@ -1260,7 +1257,7 @@ mod tests {
 
     #[test]
     fn extract_token_bearer_returns_none_for_other_scheme() {
-        let source = JwtSvidSource {
+        let source = SvidSource {
             kind: SourceKind::JwtSvidBearer,
             header: None,
         };
@@ -1270,7 +1267,7 @@ mod tests {
 
     #[test]
     fn extract_token_header_works_with_or_without_bearer_prefix() {
-        let source = JwtSvidSource {
+        let source = SvidSource {
             kind: SourceKind::JwtSvidHeader,
             header: Some("X-Forwarded-Authorization".into()),
         };
@@ -1282,7 +1279,7 @@ mod tests {
 
     #[test]
     fn extract_token_header_returns_none_when_absent() {
-        let source = JwtSvidSource {
+        let source = SvidSource {
             kind: SourceKind::JwtSvidHeader,
             header: Some("X-Forwarded-Authorization".into()),
         };
